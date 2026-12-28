@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.muzudho.oasisdobutsushogi.local-match",
+  "title": "どうぶつしょうぎローカルマッチ",
+  "caption": "ブナと遊ぶ 3×4 の練習対局",
+  "executable": "OasisDobutsuShogi.exe",
+  "version": "0.1.0",
+  "minimumGameOasisVersion": "5.0.0",
+  "lobbyBadge": "DOBUTSU-GTP",
+  "localLeague": {
+    "gameKey": "DobutsuShogi",
+    "displayName": "どうぶつしょうぎ",
+    "engineProtocol": "dobutsu-gtp-v1",
+    "protocolLabel": "Dobutsu-GTP v1",
+    "providesEngineProtocolCheck": true,
+    "supportsRuleSelection": false,
+    "firstPlayer": "先手",
+    "secondPlayer": "後手"
+  },
+  "gameRecordFolderKey": "DobutsuShogi",
+  "gameRecordFolders": {
+    "relativeTo": "lobbyData",
+    "file": "reports/oasisdobutsushogi-local/record-folders.json"
+  }
+}
