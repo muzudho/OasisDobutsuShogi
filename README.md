@@ -1,5 +1,7 @@
 # OasisDobutsuShogi
 
+自己対局・比較研究・記事公開の全体案内は [ボットロット運用ガイド](../BotLot/README.md) を参照してください。
+
 どうぶつしょうぎの練習対局・ローカルリーグ用の外部アプリです。MonoGame (WindowsDX) で盤と動物キャラクター駒を描画し、[きふわらべどうぶつしょうぎブナ](https://github.com/muzudho/KifuwarabeDobutsuShogiBeech) と標準入出力で対局します。ゲームオアシス本体への競技別コード追加は不要です。
 
 ## ビルドと練習対局
