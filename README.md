@@ -4,6 +4,8 @@
 
 どうぶつしょうぎの練習対局・ローカルリーグ用の外部アプリです。MonoGame (WindowsDX) で盤と動物キャラクター駒を描画し、[きふわらべどうぶつしょうぎブナ](https://github.com/muzudho/KifuwarabeDobutsuShogiBeech) と標準入出力で対局します。ゲームオアシス本体への競技別コード追加は不要です。
 
+変更の経緯と検証結果は [開発日誌](docs/Dev/Log/README.md) に記録しています。
+
 ## ビルドと練習対局
 
 ビルド済みの配布物は [Releases](https://github.com/muzudho/OasisDobutsuShogi/releases) から ZIP を取得して展開してください。Windows x64、.NET 10 Desktop Runtime、DirectX に対応した環境が必要です。OasisDobutsuShogi.exe を起動すると、同梱のブナと対局できます。ランタイムは同梱していません。
