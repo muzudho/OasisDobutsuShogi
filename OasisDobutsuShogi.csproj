@@ -5,14 +5,18 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**;engines/**</DefaultItemExcludes>
     <GameOasisRoot Condition="'$(GameOasisRoot)' == ''">$(MSBuildThisFileDirectory)../KifuwarabeGo2026</GameOasisRoot>
     <BeechRoot Condition="'$(BeechRoot)' == ''">$(MSBuildThisFileDirectory)../KifuwarabeDobutsuShogiBeech</BeechRoot>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(BeechRoot)/Position.cs" Link="Rules/Position.cs"/>
-    <ProjectReference Include="$(GameOasisRoot)/GameOasis.Shared/GameOasis.Shared.csproj"/>
+    <Compile Include="$(BeechRoot)/Position.cs" Link="Rules/Position.cs" />
+    <ProjectReference Include="$(GameOasisRoot)/GameOasis.Shared/GameOasis.Shared.csproj" />
     <None Update="local-app.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="assets/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.6.1" />
   </ItemGroup>
 </Project>

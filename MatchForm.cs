@@ -7,7 +7,7 @@ internal sealed class MatchForm : Form
     private static readonly Color Ink = Color.FromArgb(30, 53, 70);
     private static readonly Color Coral = Color.FromArgb(170, 68, 42);
     private static readonly Color Mint = Color.FromArgb(167, 225, 205);
-    private readonly Button[] board = new Button[12];
+    private readonly BeechBoard board = new();
     private readonly Button[] hand = new Button[3];
     private readonly ComboBox opponents = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly CheckBox second = new() { Text = "後手で遊ぶ", AutoSize = true };
@@ -44,28 +44,37 @@ internal sealed class MatchForm : Form
         }
 
         Add(new Label { Text = "どうぶつしょうぎ", Font = new Font(Font.FontFamily, 21, FontStyle.Bold) }, 24, 15, 350, 48);
-        Add(status, 26, 69, 620, 32);
-        Add(reserve, 50, 108, 590, 30);
-        var pieceFont = new Font(Font.FontFamily, 12, FontStyle.Bold);
-        for (int i = 0; i < board.Length; i++)
+        Add(status, 26, 69, 372, 32);
+        Add(reserve, 50, 108, 350, 30);
+        for (int i = 0; i < 12; i++)
         {
-            int square = i;
             if (i < 3) Add(new Label { Text = "ABC"[i].ToString(), TextAlign = ContentAlignment.MiddleCenter }, 50 + i * 120, 138, 116, 23);
             if (i % 3 == 0) Add(new Label { Text = (i / 3 + 1).ToString(), TextAlign = ContentAlignment.MiddleCenter }, 14, 162 + i / 3 * 94, 34, 90);
-            var tile = board[i] = new Button { FlatStyle = FlatStyle.Flat, Font = pieceFont, AccessibleName = Beech.Move.Square(i) };
-            tile.FlatAppearance.BorderSize = 0;
-            tile.Click += async (_, _) => await SelectSquare(square);
-            Add(tile, 50 + i % 3 * 120, 162 + i / 3 * 94, 116, 90);
         }
+        board.SquareClicked += async square => await SelectSquare(square);
+        Add(board, 40, 152, 376, 396);
         Add(new Label { Text = "あなたの持ち駒" }, 50, 552, 348, 26);
         for (int i = 0; i < hand.Length; i++)
         {
             char kind = Position.Droppable[i];
-            var button = hand[i] = new Button { FlatStyle = FlatStyle.Flat };
+            var button = hand[i] = new Button { FlatStyle = FlatStyle.Flat, Image = PieceArt.Create(kind),
+                ImageAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleRight,
+                AccessibleName = Position.Animal(kind) };
+            var fullImage = button.Image!;
+            button.Image = new Bitmap(fullImage, 40, 40);
+            fullImage.Dispose();
             button.Click += (_, _) => SelectSource(-1, kind);
             Add(button, 50 + i * 120, 580, 116, 44);
         }
-        Add(new Label { Text = "対局相手" }, 430, 22, 200, 28);
+        Add(new Label { Text = "ブナの森の対局室", Font = new Font(Font, FontStyle.Bold) }, 430, 18, 228, 28);
+        string[] portraits = ["muzudho", "kifuwarabe", "hiyoko"];
+        for (int i = 0; i < portraits.Length; i++)
+        {
+            var portrait = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom,
+                Image = Image.FromFile(Path.Combine(AppContext.BaseDirectory, "assets", portraits[i] + ".png")),
+                AccessibleName = portraits[i] };
+            Add(portrait, 438 + i * 72, 48, 56, 54);
+        }
         foreach (var player in players) opponents.Items.Add(player.Name);
         opponents.SelectedIndex = 0;
         Add(opponents, 430, 106, 228, 36);
@@ -77,7 +86,7 @@ internal sealed class MatchForm : Form
         Add(restart, 430, 195, 228, 44);
         Add(new Label { Text = "指し手" }, 430, 265, 220, 28);
         Add(history, 430, 298, 228, 240);
-        Add(new Label { Text = "▲ 先手　 ▼ 後手\n駒を選び、緑のマスへ。\n持ち駒も打てます。" }, 430, 552, 228, 86);
+        Add(new Label { Text = "駒の点は進める方向。\n駒を選び、緑のマスへ。\n持ち駒も打てます。" }, 430, 552, 228, 86);
         Shown += async (_, _) => await BeginMatch();
     }
 
@@ -156,20 +165,32 @@ internal sealed class MatchForm : Form
         bool active = !busy && client != null && game.Result == null;
         string sign = humanFirst ? "▲" : "▼";
         var targets = active ? p.Moves().Where(m => m.From == selected && m.Drop == drop).Select(m => m.To).ToHashSet() : [];
-        for (int i = 0; i < 12; i++)
+        board.Position = p;
+        board.Selected = selected;
+        board.Targets = targets;
+        board.Invalidate();
+        var reserveImage = new Bitmap(350, 30);
+        using (var graphics = Graphics.FromImage(reserveImage))
         {
-            char piece = p.Board[i];
-            board[i].Text = piece == '.' ? "" : (char.IsUpper(piece) ? "▲ " : "▼ ") + Position.Animal(piece);
-            board[i].ForeColor = char.IsUpper(piece) ? Ink : Coral;
-            board[i].BackColor = i == selected ? Color.Gold : targets.Contains(i) ? Mint :
-                (i % 2 == 0 ? Color.Bisque : Color.Wheat);
+            using var brush = new SolidBrush(Ink);
+            graphics.DrawString("相手の持ち駒", Font, brush, 0, 5);
+            int x = 125;
+            foreach (char piece in p.Hand.Where(c => char.IsUpper(c) != humanFirst))
+            {
+                using var art = PieceArt.Create(char.ToUpperInvariant(piece));
+                graphics.DrawImage(art, x, 0, 30, 30);
+                x += 30;
+            }
         }
-        reserve.Text = "相手の持ち駒　" + string.Join("  ", p.Hand.Where(c => char.IsUpper(c) != humanFirst).Select(Position.Animal));
+        var previousImage = reserve.Image;
+        reserve.ImageAlign = ContentAlignment.MiddleLeft;
+        reserve.Image = reserveImage;
+        previousImage?.Dispose();
         for (int i = 0; i < hand.Length; i++)
         {
             char kind = Position.Droppable[i];
             int count = p.Hand.Count(c => c == Position.Piece(kind, humanFirst));
-            hand[i].Text = $"{Position.Animal(kind)} ×{count}";
+            hand[i].Text = $"×{count}  ";
             hand[i].Enabled = active && count > 0;
             hand[i].BackColor = selected == -1 && drop == kind ? Color.Gold : Color.White;
         }
@@ -208,6 +229,18 @@ internal sealed class MatchForm : Form
         var old = client;
         client = null;
         if (old != null) await old.DisposeAsync();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            reserve.Image?.Dispose();
+            foreach (var button in hand) button.Image?.Dispose();
+            foreach (var picture in Controls.OfType<PictureBox>()) picture.Image?.Dispose();
+            lifetime.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     protected override async void OnFormClosing(FormClosingEventArgs e)

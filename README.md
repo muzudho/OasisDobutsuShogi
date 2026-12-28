@@ -1,8 +1,10 @@
 # OasisDobutsuShogi
 
-どうぶつしょうぎの練習対局・ローカルリーグ用の外部アプリです。Windows Forms で盤を描画し、[きふわらべどうぶつしょうぎブナ](https://github.com/muzudho/KifuwarabeDobutsuShogiBeech) と標準入出力で対局します。ゲームオアシス本体への競技別コード追加は不要です。
+どうぶつしょうぎの練習対局・ローカルリーグ用の外部アプリです。MonoGame (WindowsDX) で盤と動物キャラクター駒を描画し、[きふわらべどうぶつしょうぎブナ](https://github.com/muzudho/KifuwarabeDobutsuShogiBeech) と標準入出力で対局します。ゲームオアシス本体への競技別コード追加は不要です。
 
 ## ビルドと練習対局
+
+ビルド済みの配布物は [Releases](https://github.com/muzudho/OasisDobutsuShogi/releases) から ZIP を取得して展開してください。Windows x64、.NET 10 Desktop Runtime、DirectX に対応した環境が必要です。OasisDobutsuShogi.exe を起動すると、同梱のブナと対局できます。ランタイムは同梱していません。
 
 Windows、.NET 10 SDK、PowerShell 7 を使用します。三つのリポジトリーを同じ親フォルダーに配置してください。ゲームオアシスの共通ライブラリーは [KifuwarabeGo2026](https://github.com/muzudho/KifuwarabeGo2026) v5.3.0 で検証しました。
 
@@ -18,7 +20,15 @@ cd OasisDobutsuShogi
 
 手番の駒をクリックし、緑のマスを選ぶと指せます。盤下の持ち駒を選んで打つこともできます。後手を選んだら「新しい対局」を押します。盤の向きは先手が下で固定です。終局すると %LOCALAPPDATA%/OasisDobutsuShogi/LocalMatch/Records/ の対局別フォルダーに record.json を保存します。
 
+## 盤とキャラクター
+
+ブナ材をイメージした明るい木目と、ライオン・きりん・ぞう・ひよこ・にわとりのイラスト駒を表示します。駒の周りの点が進める方向です。後手の駒は180度回転します。選択中は金色、移動先は緑色です。PDFから抽出した作者提供のキャラクターを右上に表示します。画像の出典は assets/README.md を参照してください。
+
+Windows Forms は対局設定と棋譜一覧を担当し、盤は子ウィンドウの MonoGame GraphicsDevice と SpriteBatch で描画します。Windows の DirectX 対応環境が必要です。
+
 ## ゲームオアシスへの登録
+
+ボットロットの既存運用資料と、どうぶつしょうぎで不足している点は [運用資料の調査結果](docs/BotLotOperationsSurvey.md) を参照してください。
 
 ロビーをすべて閉じ、完成した配布フォルダーで次のコマンドを一度実行します。登録後はフォルダーを移動しないでください。
 
@@ -46,3 +56,5 @@ Start-Process ./OasisDobutsuShogi.exe -ArgumentList '--register-package' -Wait -
 棋譜の座標は左上 A1、右下 C4。ルールの実装は隣のブナの Position.cs をビルド時に共有します。棋譜に対局者名、エントリーID、思考設定、エンジンのハッシュ、手順と決着理由を保存します。
 
 MIT License。接続・登録・起動処理は [OasisReversi](https://github.com/muzudho/OasisReversi) の実装をもとにしています。
+
+同梱ライブラリーのライセンスは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)、キャラクター画像の出典は [assets/README.md](assets/README.md) を参照してください。

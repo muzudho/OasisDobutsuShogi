@@ -4,3 +4,5 @@ obj/
 artifacts/
 engines/
 *.user
+tmp/
+docs/owner-muzudho/

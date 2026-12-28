@@ -1,6 +1,7 @@
 # 通常のロビー設定には触れずに登録、プロトコル検査、リーグ対局を再現する。
+param([string]$PackagePath = (Join-Path $PSScriptRoot 'artifacts/package'))
 $ErrorActionPreference = 'Stop'
-$package = Join-Path $PSScriptRoot 'artifacts/package'
+$package = [IO.Path]::GetFullPath($PackagePath)
 $exe = Join-Path $package 'OasisDobutsuShogi.exe'
 $engine = Join-Path $package 'engines/Beech/KifuwarabeDobutsuShogiBeech.dll'
 $root = Join-Path $PSScriptRoot ("artifacts/check-" + [guid]::NewGuid().ToString('N'))
